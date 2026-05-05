@@ -1,0 +1,98 @@
+{/* Controls */}
+    <div style={{background:"#1a2235",border:"1px solid #1e2d45",borderRadius:10,padding:"10px 14px",marginBottom:10,display:"flex",gap:14,flexWrap:"wrap",alignItems:"flex-end"}}>
+      <div>
+        <div style={{fontSize:9,color:"#64748b",fontFamily:"monospace",textTransform:"uppercase",marginBottom:3}}>Харах огноо</div>
+        <input type="date" value={selDate} onChange={e=>setSelDate(e.target.value)} style={{background:"#0a0e1a",border:"1px solid #1e2d45",borderRadius:6,color:"#e2e8f0",padding:"5px 9px",fontFamily:"monospace",fontSize:11,outline:"none"}}/>
+      </div>
+      <div>
+        <div style={{fontSize:9,color:"#64748b",fontFamily:"monospace",textTransform:"uppercase",marginBottom:3}}>Сар</div>
+        <select value={selMon} onChange={e=>setSelMon(parseInt(e.target.value))} style={{background:"#0a0e1a",border:"1px solid #1e2d45",borderRadius:6,color:"#e2e8f0",padding:"5px 9px",fontFamily:"monospace",fontSize:11,outline:"none"}}>
+          {[...Array(12)].map((_,i)=><option key={i+1} value={i+1}>{i+1}-р сар</option>)}
+        </select>
+      </div>
+      <button onClick={loadData} style={{background:"#3b82f6",border:"none",color:"#fff",padding:"6px 16px",borderRadius:7,fontSize:11,fontWeight:700,cursor:"pointer"}}>▶ Татах</button>
+    </div>
+
+    {/* Status */}
+    <div style={{background:"#1a2235",border:"1px solid #1e2d45",borderRadius:7,padding:"7px 12px",fontSize:10,fontFamily:"monospace",marginBottom:12,color:stC}}>
+      ● {status.msg}
+    </div>
+
+    {/* KPIs */}
+    <div style={{display:"grid",gridTemplateColumns:"repeat(6,1fr)",gap:8,marginBottom:12}}>
+      {kpis.map(({label,icon,key,money,c},i)=>{
+        const v=idx>=0&&data?.[key]?data[key][idx]:null;
+        return <div key={i} style={{background:"#111827",border:"1px solid #1e2d45",borderRadius:9,padding:11,position:"relative",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:0,left:0,right:0,height:2,background:c}}/>
+          <div style={{fontSize:14,marginBottom:5}}>{icon}</div>
+          <div style={{fontSize:9,color:"#64748b",fontFamily:"monospace",textTransform:"uppercase",marginBottom:3}}>{label}</div>
+          <div style={{fontSize:16,fontWeight:800,color:v&&v!==0?"#e2e8f0":"#334155"}}>{v&&v!==0?(money?fmtM(v):fmt(v)):"—"}</div>
+        </div>;
+      })}
+    </div>
+
+    {/* Table */}
+    <div style={{marginBottom:12}}>
+      <div style={{fontSize:12,fontWeight:700,marginBottom:7}}>Дүүрэг тус бүр · {selDate||"—"}</div>
+      <div style={{background:"#111827",border:"1px solid #1e2d45",borderRadius:9,overflow:"hidden"}}>
+        <table style={{width:"100%",borderCollapse:"collapse",fontSize:11}}>
+          <thead><tr style={{background:"#1a2235"}}>
+            {["Дүүрэг","Борлуулалт (₮)","Хувь","Харьцуулалт"].map((h,i)=>(
+              <th key={i} style={{color:"#64748b",fontFamily:"monospace",fontSize:9,textTransform:"uppercase",padding:"7px 11px",textAlign:i>0?"right":"left",borderBottom:"1px solid #1e2d45"}}>{h}</th>
+            ))}
+          </tr></thead>
+          <tbody>
+            {tot===0?<tr><td colSpan={4} style={{textAlign:"center",padding:20,color:"#475569",fontSize:11}}>Сонгосон өдөрт өгөгдөл байхгүй — "Татах" дарна уу</td></tr>
+            :distRows.map(({name,color,val},i)=>{
+              const p=tot>0?((val/tot)*100).toFixed(1):0;
+              const w=tot>0?Math.round((val/tot)*100):0;
+              return <tr key={i} style={{borderBottom:"1px solid #1e2d45"}}>
+                <td style={{padding:"8px 11px",color,fontWeight:700}}>{name}</td>
+                <td style={{padding:"8px 11px",textAlign:"right",fontFamily:"monospace"}}>{fmt(val)}</td>
+                <td style={{padding:"8px 11px",textAlign:"right",fontFamily:"monospace",color}}>{p}%</td>
+                <td style={{padding:"8px 11px"}}><div style={{height:5,background:"#1a2235",borderRadius:3,overflow:"hidden"}}><div style={{width:`${w}%`,height:"100%",background:color,borderRadius:3}}/></div></td>
+              </tr>;
+            })}
+            {tot>0&&<tr style={{background:"rgba(59,130,246,.08)",borderTop:"1px solid #3b82f6"}}>
+              <td style={{padding:"8px 11px",fontWeight:800}}>НИЙТ</td>
+              <td style={{padding:"8px 11px",textAlign:"right",fontFamily:"monospace",fontWeight:800}}>{fmt(tot)}</td>
+              <td style={{padding:"8px 11px",textAlign:"right",fontFamily:"monospace",fontWeight:800}}>100%</td>
+              <td/>
+            </tr>}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    {/* Bar */}
+    {tot>0&&<div style={{marginBottom:12}}>
+      <div style={{fontSize:12,fontWeight:700,marginBottom:7}}>Харьцуулалт</div>
+      {distRows.map(({name,color,val},i)=>(
+        <div key={i} style={{display:"flex",alignItems:"center",gap:8,marginBottom:6}}>
+          <div style={{width:80,fontSize:10,textAlign:"right",flexShrink:0}}>{name}</div>
+          <div style={{flex:1,height:8,background:"#1a2235",borderRadius:4,overflow:"hidden"}}><div style={{width:`${Math.round((val/mx)*100)}%`,height:"100%",background:color,borderRadius:4}}/></div>
+          <div style={{fontFamily:"monospace",fontSize:10,color:"#64748b",width:65,flexShrink:0}}>{fmtM(val)}</div>
+        </div>
+      ))}
+    </div>}
+
+    {/* Weekly */}
+    <div>
+      <div style={{fontSize:12,fontWeight:700,marginBottom:7}}>Сарын нэгтгэл · {selMon}-р сар</div>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(5,1fr)",gap:7}}>
+        {wks.map((w,i)=>(
+          <div key={i} style={{background:"#111827",border:"1px solid #1e2d45",borderRadius:8,padding:11,textAlign:"center"}}>
+            <div style={{fontSize:9,color:"#64748b",fontFamily:"monospace",marginBottom:4}}>{w.l}</div>
+            <div style={{fontSize:15,fontWeight:800,color:CL[i]}}>{fmtM(wt[i])}</div>
+            <div style={{fontSize:9,color:"#10b981",fontFamily:"monospace",marginTop:2}}>{mt>0?((wt[i]/mt)*100).toFixed(0):0}%</div>
+          </div>
+        ))}
+        <div style={{background:"#111827",border:"1px solid #3b82f6",borderRadius:8,padding:11,textAlign:"center"}}>
+          <div style={{fontSize:9,color:"#64748b",fontFamily:"monospace",marginBottom:4}}>НИЙТ</div>
+          <div style={{fontSize:15,fontWeight:800,color:"#3b82f6"}}>{fmtM(mt)}</div>
+          <div style={{fontSize:9,color:"#10b981",fontFamily:"monospace",marginTop:2}}>100%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
