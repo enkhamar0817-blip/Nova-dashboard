@@ -117,11 +117,13 @@ async function load(){
   let rows;
   try{ const r=await fetch(url); if(!r.ok) throw 0; rows=parseCSV(await r.text()); }
   catch(e){ app.innerHTML='<div class="msg">⚠️ Мэдээлэл татаж чадсангүй. Интернэтээ шалгаад дахин нээнэ үү.</div>'; return; }
-  const C = i => (rows[i]&&rows[i][2])||"";
-  if(C(0)!=="NOVA_DATA_V1"){ app.innerHTML='<div class="msg">Мэдээлэл олдсонгүй.</div>'; return; }
-  const m = kv(C(4));
-  const months = C(1).split("~").map(s=>{const [mo,p,a]=s.split("|");return {mo:+mo,plan:+p,act:a===""?null:+a};});
-  const days = C(2).split("~").filter(Boolean).map(s=>{const [d,sales,vis,succ,hrs,fuel]=s.split("|");return {d,sales:+sales,vis:+vis,succ:+succ,hrs:+hrs,fuel:+fuel};});
+  const cells=[].concat(...rows);
+  const find=re=>cells.find(c=>re.test(c))||"";
+  const meta=find(/^name=/), mstr=find(/^1\|\d*\|/), dstr=find(/^\d{4}-\d{2}-\d{2}\|/);
+  if(!meta){ app.innerHTML='<div class="msg">Мэдээлэл олдсонгүй.<br><small style="color:var(--ink3)">'+rows.length+' мөр, '+(rows[0]||[]).length+' багана · '+esc((rows[0]||[]).join(" | ").slice(0,80))+'</small></div>'; return; }
+  const m = kv(meta);
+  const months = mstr.split("~").filter(Boolean).map(s=>{const [mo,p,a]=s.split("|");return {mo:+mo,plan:+p,act:a===""||a==null?null:+a};});
+  const days = dstr.split("~").filter(Boolean).map(s=>{const [d,sales,vis,succ,hrs,fuel]=s.split("|");return {d,sales:+sales,vis:+vis,succ:+succ,hrs:+hrs,fuel:+fuel};});
   // orders & daily history from A/B
   const AB = rows.map(r=>[r[0]||"",r[1]||""]);
   let orders=[], hist=[];
